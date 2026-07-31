@@ -1,0 +1,45 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Release IPA
+    runs-on: macos-15
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Archive without signing
+        run: |
+          xcodebuild archive \
+            -project SystemSoundPlayer/SystemSoundPlayer.xcodeproj \
+            -scheme SystemSoundPlayer \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/SystemSoundPlayer.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/Payload"
+          ditto "$RUNNER_TEMP/SystemSoundPlayer.xcarchive/Products/Applications/SystemSoundPlayer.app" "$RUNNER_TEMP/Payload/SystemSoundPlayer.app"
+          cd "$RUNNER_TEMP"
+          zip -qry "$GITHUB_WORKSPACE/SystemSoundPlayer.ipa" Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SystemSoundPlayer-unsigned-ipa
+          path: SystemSoundPlayer.ipa
+          if-no-files-found: error
+          retention-days: 7
