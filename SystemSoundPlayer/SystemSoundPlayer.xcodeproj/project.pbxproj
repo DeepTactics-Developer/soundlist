@@ -43,7 +43,6 @@
 				A10000000000000000000012 /* ContentView.swift */,
 				A10000000000000000000013 /* SoundPlayer.swift */,
 			);
-			path = SystemSoundPlayer;
 			sourceTree = "<group>";
 		};
 		A10000000000000000000032 /* Products */ = {
